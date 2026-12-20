@@ -1,6 +1,7 @@
-"""Build a narrated screen tutorial. Python 3.10+ and FFmpeg with libass/libx264."""
+"""Build a narrated screen tutorial. Python 3.12+ and FFmpeg with libass/libx264."""
 import argparse, json, math, os, re, shutil, subprocess, tempfile
 from pathlib import Path
+import motion
 
 FPS, HZ = 25, 48000
 HERE = Path(__file__).resolve().parent
@@ -10,8 +11,6 @@ FONT = BUNDLE / "fonts" / "NotoSansCJKsc-Regular.otf"
 
 def binary(tool):
     path = BUNDLE / "media" / (tool + ".exe")
-    if not path.is_file():
-        raise FileNotFoundError(f"缺少 {path.name}，请解压完整的 Windows x64 离线包。")
     return str(path)
 
 
@@ -70,7 +69,7 @@ def captions(text):
     return result
 
 
-def overlay(font, label, cues, click, frames, position):
+def overlay(font, label, cues, click, frames, position, keywords=None):
     data = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: 1920
@@ -83,19 +82,20 @@ Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackC
 Style: Text,{font},44,&H00FFFFFF,&H00FFFFFF,&H2319100C,&H2319100C,0,0,0,0,100,100,0,0,3,12,0,2,34,34,65,1
 Style: Step,{font},34,&H00FFFFFF,&H00FFFFFF,&H167B4218,&H167B4218,-1,0,0,0,100,100,0,0,3,10,0,7,36,36,36,1
 Style: Mark,{font},30,&HFF000000,&H00000000,&H00F38B28,&H00000000,0,0,0,0,100,100,0,0,1,5,0,5,0,0,0,1
+Style: FX,{font},34,&H00FFFFFF,&H00FFFFFF,&H002B1708,&H002B1708,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1
 
 [Events]
 Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
 """
     def event(a, b, style, text):
         nonlocal data
-        data += f"Dialogue: 0,{stamp(a,True)},{stamp(b,True)},{style},,0,0,0,,{text}\n"
+        data += f"Dialogue: 8,{stamp(a,True)},{stamp(b,True)},{style},,0,0,0,,{text}\n"
     if label:
         event(0, min(frames, 78), "Step", r"{\fad(150,240)}" + safe(label))
     place = {"top":r"{\an8\pos(960,136)}", "left":r"{\an2\pos(552,897)}",
              "bottom":""}[position]
     for a, b, t in cues:
-        event(a, b, "Text", place + safe(t))
+        event(a, b, "Text", place + motion.text_track(t,keywords or []))
     if click is not None:
         x, y, when = click
         start = round(when * FPS)
@@ -118,6 +118,7 @@ def source(base, value):
 
 def render(project, out):
     spec = json.loads(project.read_text("utf-8-sig"))
+    check(isinstance(spec, dict), "分镜文件应是带 scenes 的 JSON 对象。")
     base = project.parent
     scenes = spec["scenes"]
     check(isinstance(scenes, list) and scenes, "没有镜头")
@@ -137,6 +138,8 @@ def render(project, out):
         with (root/"audio.pcm").open("wb") as audio:
             for i, s in enumerate(scenes):
                 name = f"s{i:04d}"
+                check(isinstance(s, dict) and isinstance(s.get("text"), str) and s["text"].strip(),
+                      f"第 {i+1} 个镜头缺少有效讲稿 text。")
                 title = s.get("chapter", "").strip()
                 if title or i==0:
                     chapters.append((frame, title or "开始"))
@@ -167,7 +170,7 @@ def render(project, out):
                 check(spoken > 0.2 and any(raw), "配音过短或无声")
                 n = math.ceil(max(spoken+.48, duration, float(s.get("hold",0)))*FPS)
                 sound = b"\0"*int(.12*HZ*2) + raw
-                audio.write(sound.ljust(n*(HZ//FPS)*2,b"\0"))
+                sound = sound.ljust(n*(HZ//FPS)*2,b"\0")
                 subs = captions(text)
                 weights = [max(3,len(t)) for t in subs]
                 ticks = [3+round(spoken*FPS*sum(weights[:j])/sum(weights)) for j in range(len(subs)+1)]
@@ -180,12 +183,12 @@ def render(project, out):
                 check(0<=x<=1 and 0<=y<=1 and 1<=z<=2.5,"焦点或放大倍率越界")
                 click = None if "cue" not in s else (x,y,float(s["cue"]))
                 step = s.get("label","")
-                ass = overlay(font, f"{i+1:02}   {step}" if step else "", cues,click,n,s.get("subtitle","bottom"))
+                ass = overlay(font, f"{i+1:02}   {step}" if step else "", cues,click,n,s.get("subtitle","bottom"),s.get("keywords"))
+                ass, sounds = motion.paint(ass,s,n,FPS,stamp)
+                audio.write(motion.mix(sound,sounds,HZ))
                 (root/"guide.ass").write_text(ass,encoding="utf-8")
                 # Keep the same point under the guide ring during the zoom.
-                ramp = max(1,min(20,n//3))
-                phase = f"clip(min(on,{n-1}-on)/{ramp},0,1)"
-                zoom = f"1+{z-1}*(0.5-0.5*cos(PI*{phase}))"
+                zoom = motion.zoom_filter(s,n,FPS,z)
                 filters = [] if still else [f"setpts=(PTS-STARTPTS)/{speed}",f"fps={FPS}"]
                 filters += ["scale=1920:1080:force_original_aspect_ratio=decrease",
                             "pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=0x141517","setsar=1"]

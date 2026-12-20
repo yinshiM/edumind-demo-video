@@ -1,6 +1,14 @@
 # 第三方组件说明
 
-下表对应 Windows x64 免安装 ZIP。随包工具保持各自许可。仓库的技能脚本、分镜和示例图仅按权利人授予的权限使用。锁定的下载地址与 SHA-256 见 [inputs.json](build/inputs.json) 和 [toolchain.json](build/toolchain.json)。所有路径均相对解压目录。
+## 自有代码与示例材料
+
+仓库作者编写的 Python 脚本、命令入口、打包脚本、测试、技能说明和项目文档采用 [MIT](LICENSE)。该许可不改变所调用的独立程序、模型、字体及其他第三方组件的原始条款。
+
+assets/ask.png 和 assets/form.png 是虚构学生案例的软件界面示例。docs/preview.gif 和 Release 附带的有声 MP4 样片 来自该案例的工具输出，配音由通用 MeloTTS 模型生成。references/semester.md 是相应教学分镜参考。这些示例材料供随项目查看、演示和测试，不包含真实学生档案，不以 MIT 单独许可其中的画面、标识、教学材料或音色。界面中出现的第三方品牌和商标归各权利人所有。制作、发布自己的视频时请使用有权使用的素材。
+
+## 免安装包依赖
+
+下表对应 Windows x64 免安装 ZIP。随包工具保持各自许可。锁定的下载地址与 SHA-256 见 [inputs.json](build/inputs.json) 和 [toolchain.json](build/toolchain.json)。运行时及许可路径相对完整解压目录。
 
 | 组件 | 许可及随包材料 |
 |---|---|

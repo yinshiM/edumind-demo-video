@@ -14,9 +14,12 @@ import zipfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 NAME = 'edumind-demo-video'
-ZIP = NAME + '-1.0.0-win-x64.zip'
+VERSION = (ROOT / 'VERSION').read_text('ascii').strip()
+ZIP = f'{NAME}-{VERSION}-win-x64.zip'
 IMAGE = 'python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016'
-FILES = '''README.md SKILL.md THIRD_PARTY.md 开始制作.cmd run-example.cmd video.cmd
+FILES = '''VERSION LICENSE README.md README.en.md SKILL.md THIRD_PARTY.md 开始制作.cmd run-example.cmd video.cmd
+CONTRIBUTING.md SECURITY.md docs/guide.md docs/motion.md docs/preview.gif scripts/quick.py
+scripts/motion.py assets/motion.json assets/effects.json tests/test_release.py
 agents/openai.yaml assets/ask.png assets/form.png assets/example.json
 references/usage.md references/semester.md references/agent.md references/cosy-lock.txt
 scripts/capture.py scripts/check.py scripts/cosy.py scripts/demo.py scripts/start.py scripts/voice.py

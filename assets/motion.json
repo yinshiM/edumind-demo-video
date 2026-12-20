@@ -1,0 +1,35 @@
+{
+  "scenes": [
+    {
+      "source": "ask.png",
+      "chapter": "勾选重点",
+      "text": "先看完整页面。在对话框下方，勾选本学期的重点，再点提交。",
+      "subtitle": "top",
+      "keywords": ["完整页面", "本学期的重点", "提交"],
+      "hold": 5.8,
+      "effects": [
+        {"type": "title", "at": 0, "duration": 1.35, "point": [0.2, 0.32], "text": "第一步  选择重点", "sound": "chime"},
+        {"type": "guide", "at": 2.0, "duration": 1.75, "point": [0.217, 0.704], "size": [0.021, 0.036], "text": "勾选", "sound": "click"},
+        {"type": "underline", "at": 2.15, "duration": 1.6, "point": [0.28, 0.72], "size": [0.102, 0.02], "color": "gold"},
+        {"type": "guide", "at": 4.4, "duration": 1.18, "point": [0.495, 0.96], "size": [0.04, 0.048], "text": "提交", "sound": "click"}
+      ]
+    },
+    {
+      "source": "form.png",
+      "chapter": "查看原表",
+      "text": "打开右侧的原表预览。放大这一栏，核对学期目标，再回到全页。",
+      "subtitle": "left",
+      "keywords": ["原表预览", "学期目标", "全页"],
+      "focus": [0.62, 0.47, 1.32],
+      "zoom_window": [1.8, 5.25],
+      "hold": 6.1,
+      "transition": "paper",
+      "effects": [
+        {"type": "guide", "at": 0.72, "duration": 1.05, "point": [0.593, 0.182], "size": [0.053, 0.045], "sound": "click"},
+        {"type": "circle", "at": 2.69, "duration": 1.65, "point": [0.62, 0.47], "size": [0.098, 0.154], "color": "red"},
+        {"type": "arrow", "at": 2.91, "duration": 1.35, "point": [0.568, 0.47], "from": [0.46, 0.41]},
+        {"type": "stamp", "at": 5.15, "duration": 0.95, "point": [0.32, 0.33], "text": "回到全页", "sound": "chime"}
+      ]
+    }
+  ]
+}

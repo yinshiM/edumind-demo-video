@@ -1,0 +1,22 @@
+name: 使用问题 / Bug report
+description: 提交能用虚构素材复现的问题。请移除路径、业务资料和凭据。
+body:
+  - type: input
+    id: version
+    attributes:
+      label: 工具版本和 Windows 版本
+      placeholder: v1.1.0 / Windows 11 x64
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 如何用示例重现
+      description: 请说明菜单选项或命令、预期和实际结果。不要粘贴原始日志、个人信息或凭据。
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: 自检结果
+      description: 只填写失败项的简短描述。

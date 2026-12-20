@@ -1,56 +1,57 @@
-# 软件操作讲解视频 · 内网免安装版
+# EduMind Demo Video · 离线软件讲解
 
-把操作录屏或截图做成带普通话旁白、字幕、重点放大和章节的 MP4。Windows 10 / 11 x64，CPU 即可。无需管理员权限、独立 Python、FFmpeg、中文语音包或模型服务。
+把一张截图或一段录屏做成 **有普通话旁白和中文字幕的 1080p 教程**。在 Windows x64 上用 CPU 本地合成，解压即可使用，无需显卡、账号或 API。
 
-## 第一次使用
+**[▶ 播放或下载 12 秒有声样片](https://github.com/yinshiM/edumind-demo-video/releases/download/v1.1.0/edumind-demo-video-1.1.0-demo.mp4)**　·　[下载 Windows x64 免安装包](https://github.com/yinshiM/edumind-demo-video/releases/download/v1.1.0/edumind-demo-video-1.1.0-win-x64.zip)　·　[SHA-256](https://github.com/yinshiM/edumind-demo-video/releases/download/v1.1.0/edumind-demo-video-1.1.0-win-x64.zip.sha256)　·　[English](README.en.md)
 
-1. 从本仓库 **Releases → v1.0.0 → Assets** 下载 `edumind-demo-video-1.0.0-win-x64.zip` 和同名 `.sha256`。GitHub 自动生成的源码压缩包不含运行环境。
-2. 可在下载目录的 PowerShell 核对文件。返回 True 再继续。
+[![动效实录，从全页选中重点，指针移向提交，再放大原表并回到全页](docs/preview.gif)](https://github.com/yinshiM/edumind-demo-video/releases/download/v1.1.0/edumind-demo-video-1.1.0-demo.mp4)
 
-~~~powershell
-$zip = 'edumind-demo-video-1.0.0-win-x64.zip'
-(Get-FileHash $zip -Algorithm SHA256).Hash -eq (Get-Content "$zip.sha256").Split(' ')[0]
-~~~
+*这是用本版工具和两张虚构案例截图生成的成片预览。动图静音，点击画面打开有声 MP4（1.85 MiB）。菜单选 7 可在本机复现。*
 
-3. 完整解压到本机可写的短路径，中文和空格均可。保留内部目录结构。双击 **开始制作.cmd**，先选 4 自检，再选 1 体验样片。也可以直接双击 **run-example.cmd**。请为解压与小样预留至少 1 GB 空间，长片需要更多。
-4. 打开 `output` 下的新目录，播放 `demo.mp4`。字幕已烧入画面，播放器无需再叠加同名 SRT。检查 `chapters.txt`、`check.json` 及 `review-*` 抽帧。
+## 先做出第一条视频
 
-## 换自己的素材
+1. 下载上面的 ZIP（约 253 MiB），**完整解压**到本机可写目录。GitHub 的 Source code 压缩包只用于开发。
+2. 双击 **开始制作.cmd**。选 **1** 试跑样例，或选 **6**，把截图或短视频拖入窗口，按回车，再输入一句中文讲稿。无需手写 JSON。
+3. 在 **output → 时间目录** 打开 `demo.mp4`。旁边有可编辑的 `demo.srt`、章节清单、检查结果和抽帧。MP4 已带字幕，播放器可关闭外置字幕以免重叠。
 
-将 assets 中两张图和 example.json 复制到自己的工作文件夹。修改 JSON 中的 text 或 source，保存为 UTF-8。选 2 拖入 JSON 即可制作。可直接删除第二个镜头。文件名相对 JSON 所在目录。选 3 仅录制一个指定窗口，选 5 可以把 UTF-8 讲稿单独转为 WAV。
+只想试效果时，可直接双击 **run-example.cmd**。需要核对包是否完整时，菜单选 **4**。
 
-菜单及脚本都使用随包运行时。短命令在本目录的 PowerShell 执行，输出路径须不存在。
+## 选择制作方式
+
+| 想做什么 | 从这里开始 |
+|---|---|
+| 一张截图配一句讲解 | 选 6 或 [用讲稿文件制作](docs/guide.md) |
+| 录自己的软件操作 | 选 3 录制指定窗口，先试录 3 秒，再选 6 |
+| 试试指针、手绘圈线和转场 | 选 7 生成 [动效示例](assets/motion.json)，再看 [动效用法](docs/motion.md) |
+| 剪掉等待，指向按钮，切换章节 | 复制 [分镜示例](assets/example.json)，按 [字段说明](references/usage.md) 调整后选 2 |
+| 只要中文配音 | 选 5，拖入 UTF-8 文本文件生成 WAV |
+| 让助手规划镜头 | [安装 Skill](docs/guide.md) · [Agent 约定](references/agent.md) · [SKILL.md](SKILL.md) |
+
+在解压目录打开 PowerShell，也可以直接运行
 
 ~~~powershell
 .\video.cmd doctor
 .\video.cmd example
-.\video.cmd capture "完整窗口标题" work/screen.mp4 --seconds 15
-.\video.cmd voice work/讲稿.txt work/旁白.wav
-.\video.cmd render work/project.json work/cut01
+.\video.cmd motion
+.\video.cmd render assets/example.json work/cut01
 .\video.cmd check work/cut01
 ~~~
 
-一个可配合上述 15 秒录屏使用的 `work/project.json` 示例
+每次渲染用新的输出路径。更多步骤见 [从截图到分镜、校验与常见问题](docs/guide.md)。
 
-~~~json
-{
-  "scenes": [
-    {
-      "source": "screen.mp4", "start": 0, "end": 6,
-      "text": "先找到右上角的预览，再打开页面核对结果。",
-      "chapter": "核对预览", "label": "打开预览", "focus": [0.85, 0.12, 1.18], "cue": 1.5
-    }
-  ]
-}
-~~~
+## 兼容与隐私
 
-录制前先核对真实按钮位置。完整示例采用虚构学生的两张软件截图与实时合成的通用女声。中文旁白默认使用包内 MeloTTS，按镜头填 `audio` 可改用自己的授权音频。多音字、数字及缩写可用 `say` 写出预期读法。字幕按实际旁白时长和字数分配，不做逐字强制对齐。
+- Windows 10 / 11 x64。小样建议预留至少 1 GB 空闲空间。优先用 PNG、JPG、H.264 MP4、PCM WAV。输出 1920×1080、25 fps、H.264 / AAC。
+- 包含 Python、FFmpeg、ffprobe、Noto 中文字体及 MeloTTS 通用女声。配音和合成只读本机素材，基础流程不请求模型服务。字幕按旁白时长估算，请复核读音与时间点。
+- 原视频声音不会混入，录屏不采集麦克风或系统声。GDI 可能录不到硬件加速内容和独立弹窗。请用虚构数据试录，避开通知、账号和私人资料。
+- 可选模型仅通过自己选择的 Agent 辅助生成分镜。选择 Agent 后，其请求和日志由该系统管理。CUDA 与 CosyVoice 是另行准备的可选项。
 
-## 使用边界
+[问题反馈](https://github.com/yinshiM/edumind-demo-video/issues/new/choose) · [隐私与安全](SECURITY.md) · [贡献与测试](CONTRIBUTING.md) · [复现构建](build/README.md) · [版本记录](https://github.com/yinshiM/edumind-demo-video/releases)
 
-- 只打开可信的本机文件。随包媒体工具仅有本地文件、文件描述符和管道协议。制作流程不下载模型、不调用云端 API、不上传素材。避免映射网络盘或云同步目录。了解运行环境后再单独启用内网 Agent。
-- GDI 单窗口录制不含声音。目标窗口保持可见、标题唯一。硬件加速、最小化窗口和独立弹窗可能出现黑屏或漏录，建议先录 3 秒。画面切换与配音读音仍需人工复核。
-- 目标为 1080p、25 fps、H.264、AAC。发布版只编入常见媒体格式，优先使用 PNG、JPG、H.264 MP4、PCM WAV。遇到不支持的编码先在可信环境转码。
-- 安全策略阻止 CMD 或可执行文件时，交由内网管理员核验哈希及源码。移动目录时请完整复制。工具不会修改系统 PATH、安装服务或写入账号配置。
+## 参考与致谢
 
-详见 [分镜参数与可选 CosyVoice](references/usage.md)、[内网 Agent](references/agent.md)、[技能入口](SKILL.md)、[可复现构建](build/README.md) 和 [依赖与许可证](THIRD_PARTY.md)。
+- [Remotion](https://github.com/remotion-dev/remotion) 是早期教程实际使用的渲染工具。旧工程按帧控制镜头、指针和字幕。本版参考 [Remotion Agent Skills](https://github.com/remotion-dev/skills) 的时序、转场和手绘标注方法，以 Python 生成 ASS 矢量图形和 FFmpeg 滤镜，不需要 Node.js 或 Remotion。
+- [HeyGen Skills](https://github.com/heygen-com/skills) 为早期视频的镜头规划提供了参考，包括先交代操作场景、再展示步骤和结果。本工具不连接 HeyGen 服务，也未打包其代码。
+- [MeloTTS](https://github.com/myshell-ai/MeloTTS)、[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) 和 [FFmpeg](https://ffmpeg.org/) 分别提供普通话模型、本地推理与音视频处理。工具沿用作者原有教学视频 Skill 的剪辑、字幕和检查脚本，新增的动效由本项目实现。
+
+自有代码采用 [MIT](LICENSE)。截图、演示材料及第三方组件分别遵循 [素材与依赖说明](THIRD_PARTY.md)。完整 ZIP 内附媒体工具对应源码与许可证。

@@ -24,6 +24,8 @@ python3 -X utf8 build/package.py ../cache ../dist --fetch --compile
 
 ## 核验
 
-- 工具散列不符会中止。包内 MANIFEST.sha256 覆盖除清单自身外的每个文件。脚本固定条目顺序、时间戳、权限、文本换行和压缩级别。首版组装使用 CPython 3.12.16，比较整个 ZIP 时请保持 CPython 与 zlib 版本一致。输出视频会受语音推理随机性影响。
+先执行 `python -X utf8 -m unittest discover -s tests -v`。从要复现的标签构建，勿拿 main 分支的文档与旧标签逐字节比较。包名由 VERSION 决定，锁定哈希的媒体程序可跨使用相同 media.json 的版本复用。Windows 成片示例使用 `video.cmd motion` 生成，首页动图由该次输出采样，制作预览需要额外带 GIF 编码器的开发版 FFmpeg。生成普通教程不依赖预览工具。
+
+- 工具散列不符会中止。包内 MANIFEST.sha256 覆盖除清单自身外的每个文件。脚本固定条目顺序、时间戳、权限、文本换行和压缩级别。发布组装使用 CPython 3.12.16 和 zlib 1.4，比较整个 ZIP 时请保持 CPython 与 zlib 版本一致。输出视频会受语音推理随机性影响。
 - 比较 ZIP 与同名 .sha256，在另一个含中文和空格的目录解压，执行 video.cmd doctor、video.cmd example。再用自己的测试窗口试录几秒，将结果作为 source，改用新文案进行 render 和 check。
 - 仅构建步骤需要构建机。使用者解压 Windows ZIP 后无需 Docker、构建缓存或编译器。

@@ -1,0 +1,10 @@
+name: 功能建议 / Feature request
+description: 描述一个你想更容易完成的讲解任务。
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: 你想完成什么，现在哪一步最费力？
+      description: 用虚构例子描述一下期望的效果。
+    validations:
+      required: true
