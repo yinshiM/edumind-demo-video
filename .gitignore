@@ -1,0 +1,17 @@
+/output/
+/local/
+/work/
+/runtime/
+/sources/
+/cache/
+/dist/
+/MANIFEST.sha256
+__pycache__/
+*.py[cod]
+*.log
+.env*
+*.wav
+*.mp4
+*.m4a
+*.mp3
+*.zip
